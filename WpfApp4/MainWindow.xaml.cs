@@ -1,7 +1,4 @@
-﻿using WpfApp4.Core;
-using WpfApp4.Models;
-using System;
-using System.Runtime.Remoting.Contexts;
+﻿using System;
 using System.Windows;
 using System.Windows.Media;
 using WpfApp4.Core;
@@ -15,6 +12,7 @@ namespace WpfApp4
         private Item _pendingItem;
         private bool _isDonated;
         private bool _gameActuallyOver;
+        private bool _waitingForDonate;
 
         public MainWindow()
         {
@@ -27,6 +25,7 @@ namespace WpfApp4
             _game = new GameLogic();
             _isDonated = false;
             _gameActuallyOver = false;
+            _waitingForDonate = false;
 
             _game.OnLogMessage += AddLogMessage;
             _game.OnGameStateChanged += UpdateGameState;
@@ -43,6 +42,7 @@ namespace WpfApp4
             _game.ResetGame();
             _isDonated = false;
             _gameActuallyOver = false;
+            _waitingForDonate = false;
             _game.NextFloor();
         }
 
@@ -68,6 +68,9 @@ namespace WpfApp4
         {
             Dispatcher.Invoke(new Action(delegate
             {
+                if (_waitingForDonate)
+                    return; // Не обновляем состояние во время ожидания доната
+
                 FloorText.Text = _game.CurrentFloor.ToString();
 
                 int currentHP = Math.Max(0, _game.Player.HP);
@@ -193,13 +196,43 @@ namespace WpfApp4
         {
             Dispatcher.Invoke(new Action(delegate
             {
+                if (_waitingForDonate || _gameActuallyOver)
+                {
+                    AttackButton.IsEnabled = false;
+                    DefendButton.IsEnabled = false;
+                    SkipTurnButton.IsEnabled = false;
+                    AttackButton.Visibility = Visibility.Collapsed;
+                    DefendButton.Visibility = Visibility.Collapsed;
+                    SkipTurnButton.Visibility = Visibility.Collapsed;
+                    return;
+                }
+
                 bool isFrozen = _game.Player.IsFrozen;
 
-                AttackButton.IsEnabled = isPlayerTurn && !isFrozen;
-                DefendButton.IsEnabled = isPlayerTurn && !isFrozen;
-                SkipTurnButton.IsEnabled = isPlayerTurn && isFrozen;
-
                 if (isFrozen)
+                {
+                    // Если заморожен - показываем ТОЛЬКО кнопку пропуска хода
+                    AttackButton.Visibility = Visibility.Collapsed;
+                    DefendButton.Visibility = Visibility.Collapsed;
+                    SkipTurnButton.Visibility = Visibility.Visible;
+
+                    AttackButton.IsEnabled = false;
+                    DefendButton.IsEnabled = false;
+                    SkipTurnButton.IsEnabled = isPlayerTurn;
+                }
+                else
+                {
+                    // Если НЕ заморожен - показываем Атаку и Защиту
+                    AttackButton.Visibility = Visibility.Visible;
+                    DefendButton.Visibility = Visibility.Visible;
+                    SkipTurnButton.Visibility = Visibility.Collapsed;
+
+                    AttackButton.IsEnabled = isPlayerTurn;
+                    DefendButton.IsEnabled = isPlayerTurn;
+                    SkipTurnButton.IsEnabled = false;
+                }
+
+                if (isFrozen && isPlayerTurn)
                 {
                     AddLogMessage("Вы заморожены! Нажмите 'Пропустить ход' чтобы продолжить.");
                 }
@@ -208,15 +241,17 @@ namespace WpfApp4
 
         private void OnGameOverHandler(bool won)
         {
-            // НЕ завершаем игру автоматически!
-            // Показываем экран доната вместо game over
             Dispatcher.Invoke(new Action(delegate
             {
+                if (_gameActuallyOver)
+                    return;
+
+                // Показываем экран доната когда HP=0
+                _waitingForDonate = true;
                 FinalStatsText.Text = string.Format("Достигнут этаж: {0}", _game.CurrentFloor);
                 DeathMessageText.Text = "Ваш персонаж погиб. Вы можете задонатить Ковалевскому для продолжения игры или отказаться.";
                 GameInterface.Visibility = Visibility.Collapsed;
                 GameOverScreen.Visibility = Visibility.Visible;
-                // НЕ устанавливаем _gameActuallyOver = true здесь!
             }));
         }
 
@@ -229,20 +264,23 @@ namespace WpfApp4
 
         private void Attack_Click(object sender, RoutedEventArgs e)
         {
-            if (!_gameActuallyOver)
+            if (!_gameActuallyOver && !_waitingForDonate)
                 _game.PlayerAttack();
         }
 
         private void Defend_Click(object sender, RoutedEventArgs e)
         {
-            if (!_gameActuallyOver)
+            if (!_gameActuallyOver && !_waitingForDonate)
                 _game.PlayerDefend();
         }
 
         private void SkipTurn_Click(object sender, RoutedEventArgs e)
         {
-            if (!_gameActuallyOver)
-                _game.SkipTurn();
+            if (_gameActuallyOver || _waitingForDonate)
+                return;
+
+            // Принудительно пропускаем ход
+            _game.SkipTurn();
         }
 
         private void DonateToKovalsky_Click(object sender, RoutedEventArgs e)
@@ -274,6 +312,8 @@ namespace WpfApp4
                 int healedAmount = _game.Player.HP - oldHP;
 
                 _isDonated = true;
+                _waitingForDonate = false;
+                _gameActuallyOver = false;
 
                 AddLogMessage(string.Format("\nКовалевский получил ваш донат и исцелил вас на {0} HP!", healedAmount));
                 AddLogMessage("Ковалевский: 'Спасибо за поддержку! Теперь вы можете продолжить!'");
@@ -292,21 +332,44 @@ namespace WpfApp4
                 GameOverScreen.Visibility = Visibility.Collapsed;
                 GameInterface.Visibility = Visibility.Visible;
 
-                // Обновляем UI и продолжаем игру
+                // Принудительно обновляем ВСЕ состояние игры
                 Dispatcher.Invoke(new Action(delegate
                 {
+                    // Обновляем HP
                     int currentHP = Math.Max(0, _game.Player.HP);
                     int hpPercent = (int)((double)currentHP / _game.Player.MaxHP * 100);
                     hpPercent = Math.Max(0, Math.Min(100, hpPercent));
                     HealthBar.Width = 300 * hpPercent / 100;
                     HealthText.Text = string.Format("{0}/{1}", _game.Player.HP, _game.Player.MaxHP);
 
-                    // Продолжаем бой
+                    // Сбрасываем флаг ожидания доната в игре
+                    _waitingForDonate = false;
+
+                    // Продолжаем бой - НЕ вызываем NextFloor()!
                     if (_game.InCombat && _game.CurrentEnemies.Count > 0)
                     {
+                        // Показываем врагов
                         ShowEnemies();
                         CombatControls.Visibility = Visibility.Visible;
-                        UpdateCombatControls(true);
+
+                        // Обновляем кнопки - включаем их!
+                        AttackButton.Visibility = Visibility.Visible;
+                        DefendButton.Visibility = Visibility.Visible;
+                        SkipTurnButton.Visibility = Visibility.Collapsed;
+
+                        AttackButton.IsEnabled = true;
+                        DefendButton.IsEnabled = true;
+                        SkipTurnButton.IsEnabled = false;
+
+                        // Устанавливаем что сейчас ход игрока
+                        _game.IsPlayerTurn = true;
+
+                        AddLogMessage("\nБой продолжается! Ваш ход.");
+                    }
+                    else
+                    {
+                        // Если боя не было, переходим на следующий этаж
+                        _game.NextFloor();
                     }
                 }));
             }
@@ -326,20 +389,26 @@ namespace WpfApp4
             {
                 // ТОЛЬКО ЗДЕСЬ игра действительно заканчивается!
                 _gameActuallyOver = true;
+                _waitingForDonate = false;
                 DeathMessageText.Text = "Вы отказались от доната. Игра завершена.";
                 FinalStatsText.Text = string.Format("Достигнут этаж: {0}", _game.CurrentFloor);
+
+                // Отключаем все кнопки
+                AttackButton.IsEnabled = false;
+                DefendButton.IsEnabled = false;
+                SkipTurnButton.IsEnabled = false;
             }
         }
 
         private void OpenChest_Click(object sender, RoutedEventArgs e)
         {
-            if (!_gameActuallyOver)
+            if (!_gameActuallyOver && !_waitingForDonate)
                 _game.OpenChest();
         }
 
         private void TakeItem_Click(object sender, RoutedEventArgs e)
         {
-            if (!_gameActuallyOver && _pendingItem != null)
+            if (!_gameActuallyOver && !_waitingForDonate && _pendingItem != null)
             {
                 _game.EquipNewItem(_pendingItem);
                 _pendingItem = null;
@@ -348,7 +417,7 @@ namespace WpfApp4
 
         private void SkipItem_Click(object sender, RoutedEventArgs e)
         {
-            if (!_gameActuallyOver)
+            if (!_gameActuallyOver && !_waitingForDonate)
             {
                 _pendingItem = null;
                 ItemDecisionPanel.Visibility = Visibility.Collapsed;

@@ -31,6 +31,7 @@ namespace WpfApp4.Core
         public bool IsPlayerTurn
         {
             get { return _isPlayerTurn; }
+            set { _isPlayerTurn = value; }  // Добавьте это!
         }
 
         public bool GameOver
@@ -63,7 +64,7 @@ namespace WpfApp4.Core
             _currentEnemies.Clear();
             _isPlayerTurn = true;
 
-            Log("Игра началась! Добро пожаловать в подземелье!");
+            Log("Игра началась! Добро пожаловать в кипфин!");
             RaiseGameStateChanged();
         }
 
@@ -100,16 +101,12 @@ namespace WpfApp4.Core
 
         private void SpawnEnemies()
         {
-            int enemyCount = _random.Next(1, 4);
             _currentEnemies.Clear();
 
-            for (int i = 0; i < enemyCount; i++)
-            {
-                Enemy enemy = CreateRandomEnemy();
-                _currentEnemies.Add(enemy);
-                Log(string.Format("Появился враг: {0} (HP: {1}, Атака: {2})",
-                    enemy.Name, enemy.HP, enemy.Attack));
-            }
+            Enemy enemy = CreateRandomEnemy();
+            _currentEnemies.Add(enemy);
+            Log(string.Format("Появился враг: {0} (HP: {1}, Атака: {2})",
+                enemy.Name, enemy.HP, enemy.Attack));
 
             InCombat = true;
             _isPlayerTurn = true;
@@ -122,7 +119,7 @@ namespace WpfApp4.Core
             Enemy boss = CreateBoss();
             _currentEnemies.Add(boss);
 
-            Log(string.Format("\n⚠️ БОСС ПОЯВИЛСЯ: {0}! ⚠️", boss.Name));
+            Log(string.Format("\nБОСС ПОЯВИЛСЯ: {0}!", boss.Name));
             Log(string.Format("HP: {0}, Атака: {1}, Защита: {2}",
                 boss.HP, boss.Attack, boss.Defense));
 
@@ -182,7 +179,7 @@ namespace WpfApp4.Core
         private void SpawnChest()
         {
             InCombat = false;
-            Log("\n📦 Вы нашли сундук!");
+            Log("\nВы нашли сундук!");
             RaiseGameStateChanged();
         }
 
@@ -195,7 +192,7 @@ namespace WpfApp4.Core
                 if (type == 0)
                 {
                     _player.Heal();
-                    Log("  Найдено лечебное зелье! HP восстановлено полностью.");
+                    Log("Найдено лечебное зелье! HP восстановлено полностью.");
                     NextFloor();
                 }
                 else if (type == 1)
@@ -204,7 +201,7 @@ namespace WpfApp4.Core
                         string.Format("Меч +{0}", _random.Next(5, 16)),
                         _random.Next(5, 16),
                         ItemType.Weapon);
-                    Log(string.Format("  Найдено оружие: {0} (Атака: {1})", newWeapon.Name, newWeapon.Value));
+                    Log(string.Format("Найдено оружие: {0} (Атака: {1})", newWeapon.Name, newWeapon.Value));
                     Log(string.Format("Текущее оружие: {0} (Атака: {1})", _player.Weapon.Name, _player.Weapon.Value));
                     RaiseGameStateChanged();
                     RaiseItemDecision(newWeapon);
@@ -215,7 +212,7 @@ namespace WpfApp4.Core
                         string.Format("Доспехи +{0}", _random.Next(3, 11)),
                         _random.Next(3, 11),
                         ItemType.Armor);
-                    Log(string.Format("🛡️ Найдены доспехи: {0} (Защита: {1})", newArmor.Name, newArmor.Value));
+                    Log(string.Format("Найдены доспехи: {0} (Защита: {1})", newArmor.Name, newArmor.Value));
                     Log(string.Format("Текущие доспехи: {0} (Защита: {1})", _player.Armor.Name, _player.Armor.Value));
                     RaiseGameStateChanged();
                     RaiseItemDecision(newArmor);
@@ -244,7 +241,7 @@ namespace WpfApp4.Core
             if (!InCombat || !_isPlayerTurn || _player.IsFrozen) return;
 
             _player.IsDefending = false;
-            Log("\n  Вы атакуете!");
+            Log("\nВы атакуете!");
 
             foreach (Enemy enemy in _currentEnemies)
             {
@@ -282,7 +279,7 @@ namespace WpfApp4.Core
             if (!InCombat || !_isPlayerTurn || _player.IsFrozen) return;
 
             _player.IsDefending = true;
-            Log("\n🛡️ Вы перешли в защитную стойку (40% шанс уклонения)");
+            Log("\nВы перешли в защитную стойку (40% шанс уклонения)");
 
             _isPlayerTurn = false;
             RaiseEnemyTurn();
@@ -295,7 +292,7 @@ namespace WpfApp4.Core
 
             if (_player.IsFrozen)
             {
-                Log("\n  Вы заморожены и пропускаете ход!");
+                Log("\nВы заморожены и пропускаете ход!");
                 _player.IsFrozen = false;
                 _isPlayerTurn = true;
                 RaisePlayerTurn();
@@ -310,11 +307,17 @@ namespace WpfApp4.Core
                 }
             }
 
+            // Проверяем, закончилось ли HP
             if (_player.HP <= 0)
             {
-                _gameOver = true;
-                Log("\n💀 Вы погибли! Игра окончена.");
+                _player.HP = 0; // Устанавливаем в 0, не отрицательное
+
+                // НЕ завершаем игру, а только сообщаем о необходимости доната
+                Log("\nВаше здоровье закончилось! Требуется донат Ковалевскому для продолжения.");
+
+                // Показываем экран доната через событие
                 RaiseGameOver(false);
+                return; // Выходим, не устанавливая _gameOver = true
             }
             else
             {
@@ -324,7 +327,6 @@ namespace WpfApp4.Core
 
             RaiseGameStateChanged();
         }
-
         private void EnemyAttack(Enemy enemy)
         {
             if (_player.IsDefending && _random.NextDouble() < 0.4)
@@ -363,7 +365,7 @@ namespace WpfApp4.Core
             if (enemy.FreezeChance > 0 && _random.NextDouble() < enemy.FreezeChance)
             {
                 _player.IsFrozen = true;
-                Log(string.Format("  {0} заморозил вас! Вы пропустите следующий ход.", enemy.Name));
+                Log(string.Format("{0} заморозил вас! Вы пропустите следующий ход.", enemy.Name));
             }
         }
 
@@ -383,7 +385,7 @@ namespace WpfApp4.Core
             {
                 InCombat = false;
                 _currentEnemies.Clear();
-                Log("\n✅ Все враги повержены!");
+                Log("\nВсе враги повержены!");
                 System.Threading.Tasks.Task.Delay(1000).ContinueWith(new Action<System.Threading.Tasks.Task>(OnCombatEndCompleted));
             }
         }
@@ -395,7 +397,14 @@ namespace WpfApp4.Core
 
         public void SkipTurn()
         {
-            if (!InCombat || !_isPlayerTurn) return;
+            if (!InCombat || _gameOver) return;
+
+            // Если заморожены, то снимаем заморозку
+            if (_player.IsFrozen)
+            {
+                _player.IsFrozen = false;
+                Log("\nДействие заморозки закончилось.");
+            }
 
             _player.IsDefending = false;
             _isPlayerTurn = false;

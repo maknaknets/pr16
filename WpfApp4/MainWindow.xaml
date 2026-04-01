@@ -6,21 +6,14 @@
         Background="#1a1a2e">
 
     <Grid>
-        <!-- Start Menu -->
         <Grid x:Name="StartMenu" Visibility="Visible">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                <TextBlock Text="Игра КРУТАЯ" 
+                <TextBlock Text="Кипфин" 
                           FontSize="48" 
                           Foreground="#e94560" 
                           HorizontalAlignment="Center"
                           FontWeight="Bold"
                           Margin="0,0,0,50"/>
-
-                <Image Source="Resources/sword_icon.png" 
-                       Width="150" 
-                       Height="150"
-                       Margin="0,0,0,50"
-                       Stretch="Uniform"/>
 
                 <Button Content="Начать игру" 
                        Click="StartGame_Click"
@@ -34,7 +27,6 @@
             </StackPanel>
         </Grid>
 
-        <!-- Game Interface -->
         <Grid x:Name="GameInterface" Visibility="Collapsed">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -43,16 +35,14 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- Title -->
             <TextBlock Grid.Row="0" 
-                      Text=" ПОДЗЕМЕЛЬЕ ХАОСА " 
+                      Text="КИПФИН" 
                       FontSize="28" 
                       Foreground="#e94560" 
                       HorizontalAlignment="Center"
                       FontWeight="Bold"
                       Margin="10"/>
 
-            <!-- Status Bar -->
             <Border Grid.Row="1" 
                     Background="#0f3460" 
                     BorderBrush="#e94560" 
@@ -116,7 +106,6 @@
                 </Grid>
             </Border>
 
-            <!-- Main Game Area -->
             <Border Grid.Row="2" 
                     Background="#16213e" 
                     BorderBrush="#0f3460" 
@@ -129,7 +118,6 @@
                         <ColumnDefinition Width="1*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Game Room -->
                     <Border Grid.Column="0" 
                            Background="#1a1a2e" 
                            Margin="10"
@@ -140,15 +128,9 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <!-- Enemy Display -->
                             <Grid x:Name="EnemyDisplay" Visibility="Collapsed">
                                 <StackPanel VerticalAlignment="Center" 
                                            HorizontalAlignment="Center">
-                                    <Image x:Name="EnemyImage" 
-                                          Width="120" 
-                                          Height="120"
-                                          Stretch="Uniform"
-                                          Margin="0,0,0,20"/>
                                     <TextBlock x:Name="EnemyNameText" 
                                               Text="Гоблин" 
                                               FontSize="24" 
@@ -164,15 +146,9 @@
                                 </StackPanel>
                             </Grid>
 
-                            <!-- Chest Display -->
                             <Grid x:Name="ChestDisplay" Visibility="Collapsed">
                                 <StackPanel VerticalAlignment="Center" 
                                            HorizontalAlignment="Center">
-                                    <Image Source="Resources/chest.png" 
-                                          Width="150" 
-                                          Height="150"
-                                          Stretch="Uniform"
-                                          Margin="0,0,0,20"/>
                                     <TextBlock Text="Сундук с сокровищами" 
                                               FontSize="24" 
                                               Foreground="#ffd700"
@@ -190,62 +166,47 @@
                                 </StackPanel>
                             </Grid>
 
-                            <!-- Combat Controls -->
-                            <!-- Combat Controls -->
                             <Grid x:Name="CombatControls" 
-      Grid.Row="1" 
-      Visibility="Collapsed"
-      Margin="10">
+                                 Grid.Row="1" 
+                                 Visibility="Collapsed"
+                                 Margin="10">
                                 <StackPanel Orientation="Horizontal" 
-               HorizontalAlignment="Center">
+                                           HorizontalAlignment="Center">
                                     <Button x:Name="AttackButton"
-                Content="Атака" 
-                Click="Attack_Click"
-                FontSize="18"
-                Padding="30,15"
-                Background="#e94560"
-                Foreground="White"
-                BorderThickness="0"
-                Cursor="Hand"
-                Margin="0,0,10,0"/>
+                                           Content="Атака" 
+                                           Click="Attack_Click"
+                                           FontSize="18"
+                                           Padding="30,15"
+                                           Background="#e94560"
+                                           Foreground="White"
+                                           BorderThickness="0"
+                                           Cursor="Hand"
+                                           Margin="0,0,10,0"/>
 
                                     <Button x:Name="DefendButton"
-                Content="Защита" 
-                Click="Defend_Click"
-                FontSize="18"
-                Padding="30,15"
-                Background="#0f3460"
-                Foreground="White"
-                BorderThickness="0"
-                Cursor="Hand"
-                Margin="0,0,10,0"/>
+                                           Content="Защита" 
+                                           Click="Defend_Click"
+                                           FontSize="18"
+                                           Padding="30,15"
+                                           Background="#0f3460"
+                                           Foreground="White"
+                                           BorderThickness="0"
+                                           Cursor="Hand"
+                                           Margin="0,0,10,0"/>
 
                                     <Button x:Name="SkipTurnButton"
-                Content="Пропустить ход" 
-                Click="SkipTurn_Click"
-                FontSize="18"
-                Padding="30,15"
-                Background="#ffa502"
-                Foreground="#1a1a2e"
-                BorderThickness="0"
-                Cursor="Hand"
-                Visibility="Collapsed"
-                Margin="0,0,10,0"/>
-
-                                    <Button x:Name="ContinueAfterDonateButton"
-                Content="Продолжить бой" 
-                Click="ContinueAfterDonate_Click"
-                FontSize="18"
-                Padding="30,15"
-                Background="#4ecca3"
-                Foreground="#1a1a2e"
-                BorderThickness="0"
-                Cursor="Hand"
-                Visibility="Collapsed"/>
+                                           Content="Пропустить ход" 
+                                           Click="SkipTurn_Click"
+                                           FontSize="18"
+                                           Padding="30,15"
+                                           Background="#ffa502"
+                                           Foreground="#1a1a2e"
+                                           BorderThickness="0"
+                                           Cursor="Hand"
+                                           Visibility="Collapsed"/>
                                 </StackPanel>
                             </Grid>
 
-                            <!-- Item Decision Panel -->
                             <Grid x:Name="ItemDecisionPanel" 
                                  Grid.Row="1" 
                                  Visibility="Collapsed"
@@ -284,14 +245,13 @@
                         </Grid>
                     </Border>
 
-                    <!-- Inventory Panel -->
                     <Border Grid.Column="1" 
                            Background="#0f3460" 
                            Margin="10"
                            CornerRadius="5"
                            Padding="10">
                         <StackPanel>
-                            <TextBlock Text="🎒 ИНВЕНТАРЬ" 
+                            <TextBlock Text="ИНВЕНТАРЬ" 
                                       FontSize="20" 
                                       Foreground="#ffd700"
                                       FontWeight="Bold"
@@ -303,7 +263,7 @@
                                    Padding="10"
                                    Margin="0,0,0,10">
                                 <StackPanel>
-                                    <TextBlock Text="  Оружие:" 
+                                    <TextBlock Text="Оружие:" 
                                               Foreground="#a0a0a0" 
                                               FontSize="14"/>
                                     <TextBlock x:Name="WeaponText" 
@@ -319,7 +279,7 @@
                                    Padding="10"
                                    Margin="0,0,0,10">
                                 <StackPanel>
-                                    <TextBlock Text="🛡️ Доспехи:" 
+                                    <TextBlock Text="Доспехи:" 
                                               Foreground="#a0a0a0" 
                                               FontSize="14"/>
                                     <TextBlock x:Name="ArmorText" 
@@ -334,7 +294,7 @@
                                    CornerRadius="5"
                                    Padding="10">
                                 <StackPanel>
-                                    <TextBlock Text="  Эффекты:" 
+                                    <TextBlock Text="Эффекты:" 
                                               Foreground="#a0a0a0" 
                                               FontSize="14"/>
                                     <TextBlock x:Name="EffectsText" 
@@ -349,7 +309,6 @@
                 </Grid>
             </Border>
 
-            <!-- Log Panel -->
             <Border Grid.Row="3" 
                     Background="#0f3460" 
                     BorderBrush="#e94560" 
@@ -364,7 +323,7 @@
                     </Grid.RowDefinitions>
 
                     <TextBlock Grid.Row="0" 
-                              Text="📜 ЖУРНАЛ СОБЫТИЙ" 
+                              Text="ЖУРНАЛ СОБЫТИЙ" 
                               FontSize="16" 
                               Foreground="#ffd700"
                               FontWeight="Bold"
@@ -384,101 +343,98 @@
             </Border>
         </Grid>
 
-        <!-- Game Over Screen -->
         <Grid x:Name="GameOverScreen" Visibility="Collapsed">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                 <TextBlock Text="ВЫ ПОГИБЛИ" 
-                  FontSize="48" 
-                  Foreground="#e94560" 
-                  HorizontalAlignment="Center"
-                  FontWeight="Bold"
-                  Margin="0,0,0,20"/>
+                          FontSize="48" 
+                          Foreground="#e94560" 
+                          HorizontalAlignment="Center"
+                          FontWeight="Bold"
+                          Margin="0,0,0,20"/>
 
                 <TextBlock x:Name="FinalStatsText" 
-                  Text="Достигнут этаж: 5" 
-                  FontSize="24" 
-                  Foreground="White"
-                  HorizontalAlignment="Center"
-                  Margin="0,0,0,10"/>
-
-                <TextBlock x:Name="DeathMessageText" 
-                  Text="" 
-                  FontSize="16" 
-                  Foreground="#a0a0a0"
-                  HorizontalAlignment="Center"
-                  Margin="0,0,0,30"
-                  TextWrapping="Wrap"
-                  MaxWidth="400"/>
-
-                <!-- Donation Section -->
-                <Border Background="#0f3460" 
-               BorderBrush="#4ecca3" 
-               BorderThickness="2"
-               CornerRadius="10"
-               Padding="20"
-               Margin="0,0,0,20">
-                    <StackPanel>
-                        <TextBlock Text="ВОСКРЕШЕНИЕ ЧЕРЕЗ ДОНАТ" 
-                          FontSize="20" 
-                          Foreground="#4ecca3"
-                          FontWeight="Bold"
+                          Text="Достигнут этаж: 5" 
+                          FontSize="24" 
+                          Foreground="White"
                           HorizontalAlignment="Center"
                           Margin="0,0,0,10"/>
 
-                        <TextBlock Text="Отправьте донат Ковалевскому" 
-                          FontSize="14" 
+                <TextBlock x:Name="DeathMessageText" 
+                          Text="" 
+                          FontSize="16" 
                           Foreground="#a0a0a0"
                           HorizontalAlignment="Center"
-                          Margin="0,0,0,5"/>
+                          Margin="0,0,0,30"
+                          TextWrapping="Wrap"
+                          MaxWidth="400"/>
+
+                <Border Background="#0f3460" 
+                       BorderBrush="#4ecca3" 
+                       BorderThickness="2"
+                       CornerRadius="10"
+                       Padding="20"
+                       Margin="0,0,0,20">
+                    <StackPanel>
+                        <TextBlock Text="ВОСКРЕШЕНИЕ ЧЕРЕЗ ДОНАТ" 
+                                  FontSize="20" 
+                                  Foreground="#4ecca3"
+                                  FontWeight="Bold"
+                                  HorizontalAlignment="Center"
+                                  Margin="0,0,0,10"/>
+
+                        <TextBlock Text="Отправьте донат Ковалевскому" 
+                                  FontSize="14" 
+                                  Foreground="#a0a0a0"
+                                  HorizontalAlignment="Center"
+                                  Margin="0,0,0,5"/>
 
                         <TextBlock Text="и получите +50 HP для продолжения!" 
-                          FontSize="14" 
-                          Foreground="#a0a0a0"
-                          HorizontalAlignment="Center"
-                          Margin="0,0,0,15"/>
+                                  FontSize="14" 
+                                  Foreground="#a0a0a0"
+                                  HorizontalAlignment="Center"
+                                  Margin="0,0,0,15"/>
 
                         <Button Content="Задонатить Ковалевскому (+50 HP)" 
-                       Click="DonateToKovalsky_Click"
-                       FontSize="18"
-                       Padding="30,15"
-                       Background="#4ecca3"
-                       Foreground="#1a1a2e"
-                       BorderThickness="0"
-                       Cursor="Hand"
-                       FontWeight="Bold"
-                       Margin="0,0,10,0"/>
+                               Click="DonateToKovalsky_Click"
+                               FontSize="18"
+                               Padding="30,15"
+                               Background="#4ecca3"
+                               Foreground="#1a1a2e"
+                               BorderThickness="0"
+                               Cursor="Hand"
+                               FontWeight="Bold"
+                               Margin="0,0,10,0"/>
 
                         <Button Content="Отказаться от доната и завершить игру" 
-                       Click="DeclineDonation_Click"
-                       FontSize="16"
-                       Padding="30,15"
-                       Background="#e94560"
-                       Foreground="White"
-                       BorderThickness="0"
-                       Cursor="Hand"
-                       Margin="0,10,0,0"/>
+                               Click="DeclineDonation_Click"
+                               FontSize="16"
+                               Padding="30,15"
+                               Background="#e94560"
+                               Foreground="White"
+                               BorderThickness="0"
+                               Cursor="Hand"
+                               Margin="0,10,0,0"/>
 
                         <TextBlock Text="* Ковалевский благодарит вас за поддержку!" 
-                          FontSize="11" 
-                          Foreground="#666"
-                          HorizontalAlignment="Center"
-                          Margin="0,10,0,0"
-                          FontStyle="Italic"/>
+                                  FontSize="11" 
+                                  Foreground="#666"
+                                  HorizontalAlignment="Center"
+                                  Margin="0,10,0,0"
+                                  FontStyle="Italic"/>
                     </StackPanel>
                 </Border>
 
                 <Button Content="Начать заново" 
-               Click="RestartGame_Click"
-               FontSize="24"
-               Padding="40,20"
-               Background="#0f3460"
-               Foreground="White"
-               BorderBrush="#e94560"
-               BorderThickness="2"
-               Cursor="Hand"
-               Margin="0,20,0,0"/>
+                       Click="RestartGame_Click"
+                       FontSize="24"
+                       Padding="40,20"
+                       Background="#0f3460"
+                       Foreground="White"
+                       BorderBrush="#e94560"
+                       BorderThickness="2"
+                       Cursor="Hand"
+                       Margin="0,20,0,0"/>
             </StackPanel>
         </Grid>
-
     </Grid>
 </Window>
